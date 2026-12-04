@@ -1,0 +1,539 @@
+[
+  {
+    "id": "lesson-1",
+    "code": "1.1",
+    "module": "Recognize",
+    "title": "Internal & External Cues (Mindfulness)",
+    "summary": "An internal cue might be a tight jaw. An external cue might be the sound of the door closing. Describe one of each before deciding what they mean. You can notice something and still take your time choosing a response.",
+    "hook": "Think of mindfulness like inspecting your raw ingredients before you start cooking. You aren't judging the flavor yet; you're just taking inventory of what's on the counter.",
+    "practice": "Look for three colors in the room. If it feels comfortable, notice one point where your body meets the chair or floor. Finish the sentence “Right now I notice…” using just what you observed.",
+    "caution": "If focusing inward feels uncomfortable, keep your eyes open and stay with sights or sounds around you.",
+    "prompts": [
+      "What physical sensations are present in your body right now without trying to change them?",
+      "How does noticing your current energy level help you choose your next step?"
+    ],
+    "dimensions": [
+      "Physical",
+      "Emotional",
+      "Environmental"
+    ],
+    "formerTitle": "Mindfulness"
+  },
+  {
+    "id": "lesson-2",
+    "code": "1.2",
+    "module": "Recognize",
+    "title": "Emotional Data",
+    "summary": "A feeling can tell you that something matters before you know exactly what it is. Frustration after an interrupted conversation might point to a wish to finish your thought. Give the feeling a name, then check what it might be asking for.",
+    "hook": "Heat indicators on the stove—signals telling you when to adjust.",
+    "practice": "Choose a recent, manageable feeling. Say its name, notice where you felt it, and complete “One thing I might need is…” Think of a second possible explanation.",
+    "caution": "You can take the feeling seriously while taking time to decide how to act.",
+    "prompts": [
+      "What data is this emotion trying to give you?"
+    ],
+    "dimensions": [
+      "Emotional",
+      "Social"
+    ]
+  },
+  {
+    "id": "lesson-3",
+    "code": "1.3",
+    "module": "Recognize",
+    "title": "Safety & Perception",
+    "summary": "A sound, a face or a crowded room can change how a place feels. Look for what is happening around you as well as what you feel inside. A clear exit, a familiar voice or more distance can make a difference.",
+    "hook": "Checking the kitchen ventilation and fire safety before cooking.",
+    "practice": "Turn toward one neutral detail you can see. Locate a place you could move to or a person you could contact. Choose whether you want to stay, take space or ask for help.",
+    "caution": "If the situation feels unsafe, prioritize getting somewhere safer over trying to relax.",
+    "prompts": [
+      "What cues around you signal safety in this moment?"
+    ],
+    "dimensions": [
+      "Environmental",
+      "Physical",
+      "Social"
+    ]
+  },
+  {
+    "id": "lesson-4",
+    "code": "1.4",
+    "module": "Recognize",
+    "title": "Baselines",
+    "summary": "Your baseline is the range you tend to notice on an ordinary day. A single reading or a difficult morning tells only part of the story. Knowing your usual pace gives you something personal to compare with today's experience.",
+    "hook": "Knowing your stove's baseline temperature settings.",
+    "practice": "Think of a fairly ordinary morning. Describe your energy, focus and tension then and now. Note one difference and one circumstance that might help explain it.",
+    "caution": "A wearable is optional. A number on its own cannot tell you how you should feel.",
+    "prompts": [
+      "What is your baseline energy state today?"
+    ],
+    "dimensions": [
+      "Physical",
+      "Emotional"
+    ]
+  },
+  {
+    "id": "lesson-5",
+    "code": "1.5",
+    "module": "Recognize",
+    "title": "Your Zone",
+    "summary": "Your zone is the range where you have enough room to choose a next step. Outside it, you may feel rushed or too tired to begin. Your workable range can shift with rest, company or the demands of the day.",
+    "hook": "Staying within the optimal cooking temperature zone.",
+    "practice": "Find yourself on the energy scale from −5 to +5. Name one task that fits the energy you have. If the task feels too big, shrink it to its first step.",
+    "caution": "There is no score you need to reach before you can pause or ask for support.",
+    "prompts": [
+      "Are you currently inside, above, or below your zone?"
+    ],
+    "dimensions": [
+      "Emotional",
+      "Physical"
+    ]
+  },
+  {
+    "id": "lesson-6",
+    "code": "2.1",
+    "module": "Explore",
+    "title": "Centering Into Your Zone",
+    "summary": "Centering gives you a point to return to when your attention scatters. Pick something ordinary and close at hand so you can find it again at school, at work or at home.",
+    "hook": "Return to a familiar counter when the kitchen gets hectic.",
+    "practice": "Press your feet gently against a surface, or look for a familiar object. Name one texture and one sound. Pause and choose what to attend to next.",
+    "caution": "Choose an external anchor if body sensations feel uncomfortable.",
+    "prompts": [
+      "Which anchor was easiest to find today?"
+    ],
+    "dimensions": [
+      "Physical",
+      "Environmental"
+    ],
+    "formerTitle": "Grounding"
+  },
+  {
+    "id": "lesson-7",
+    "code": "2.2",
+    "module": "Explore",
+    "title": "Influential Factors",
+    "summary": "Current conditions shape how much room you have to respond. The same request can feel very different in a quiet room after lunch than in a noisy space at the end of a shift.",
+    "hook": "Before choosing a recipe, check the ingredients, time and tools you actually have.",
+    "practice": "List one condition in your body, one in your surroundings and one demand on your time. Circle the one you could adjust a little today.",
+    "caution": "Include constraints such as money, schedules or shared space that you cannot change on your own.",
+    "prompts": [
+      "Which condition could you adjust, and which might you need support with?"
+    ],
+    "dimensions": [
+      "Environmental",
+      "Occupational",
+      "Financial"
+    ],
+    "formerTitle": "Current Conditions"
+  },
+  {
+    "id": "lesson-8",
+    "code": "2.3",
+    "module": "Explore",
+    "title": "Background",
+    "summary": "An earlier experience can influence what you expect today. When a short message sounds critical, you might be filling in the tone from a previous conversation. Checking the present gives you another interpretation to consider.",
+    "hook": "A family recipe can shape your habits even after you begin cooking for yourself.",
+    "practice": "Choose a low-stakes example. Write “I learned to expect…” and “What I actually know today is…” Identify a present-day detail that informs your next step.",
+    "caution": "You can practice with an everyday habit and keep painful memories private.",
+    "prompts": [
+      "What from the present helps you check an old expectation?"
+    ],
+    "dimensions": [
+      "Emotional",
+      "Intellectual"
+    ]
+  },
+  {
+    "id": "lesson-9",
+    "code": "2.4",
+    "module": "Explore",
+    "title": "Triggers",
+    "summary": "A trigger is a cue that brings up a familiar response quickly. Separating the cue, the first body signal and the action that followed makes it easier to spot a place where you could pause.",
+    "hook": "Learning what sets off a smoke alarm helps you decide what needs attention.",
+    "practice": "Recall a mildly irritating moment. Write three short phrases for what happened, what you noticed first and what you did. Rehearse one small pause between the last two.",
+    "caution": "Use a manageable example. There is no need to revisit an overwhelming event.",
+    "prompts": [
+      "What early cue could remind you to pause?"
+    ],
+    "dimensions": [
+      "Emotional",
+      "Physical"
+    ]
+  },
+  {
+    "id": "lesson-10",
+    "code": "2.5",
+    "module": "Explore",
+    "title": "Survival Strategies",
+    "summary": "Going quiet, staying busy or trying to please everyone may once have helped you get through something hard. Looking at the job a strategy did can help you decide whether it still fits.",
+    "hook": "An oven mitt is helpful near a hot pan. You can set it down when the pan is cool.",
+    "practice": "Name one protective habit and finish “This helped me by…” Then finish “Today I could also try…” Pick an alternative that is realistic in one familiar situation.",
+    "caution": "Keep protective steps that you still need for safety.",
+    "prompts": [
+      "What did your old strategy protect, and what choice do you have today?"
+    ],
+    "dimensions": [
+      "Emotional",
+      "Social"
+    ]
+  },
+  {
+    "id": "lesson-11",
+    "code": "3.1",
+    "module": "Create",
+    "title": "Vision Planning",
+    "summary": "A vision describes an ordinary moment you want more of. “A calmer start to my shift” gives you something more concrete to work toward than “do better.” The first step can be small enough to try this week.",
+    "hook": "Picture the meal you want to serve before writing the shopping list.",
+    "practice": "Picture one scene from the week you want. Write what you would be doing, where and with whom. Choose one piece you can try with the time and resources you have.",
+    "caution": "You can revise a vision as your circumstances change.",
+    "prompts": [
+      "What would one ordinary moment in your preferred future look like?"
+    ],
+    "dimensions": [
+      "Occupational",
+      "Intellectual",
+      "Spiritual"
+    ],
+    "formerTitle": "Vision & Values"
+  },
+  {
+    "id": "recipe-3.2",
+    "code": "3.2",
+    "module": "Create",
+    "title": "Character & Values",
+    "summary": "A value is a quality you want to bring to an action, such as fairness, patience or curiosity. Two people can choose different actions while honoring the same value.",
+    "hook": "Different cooks bring different care to the same dish. What do you want people to experience?",
+    "practice": "Remember a moment when you felt proud of how you acted. Name the quality you expressed. Choose one way to express it in a less convenient situation this week.",
+    "caution": "Pick a value that matters to you personally. A value is a direction you can practice.",
+    "prompts": [
+      "Which quality do you want to practice in your next decision?"
+    ],
+    "dimensions": [
+      "Spiritual",
+      "Emotional"
+    ]
+  },
+  {
+    "id": "lesson-13",
+    "code": "3.3",
+    "module": "Create",
+    "title": "Attachment & Communication",
+    "summary": "When connection feels uncertain, one person might seek an answer immediately while another needs time. Naming your own pattern can make a request easier for the other person to understand.",
+    "hook": "Check what the other cook means by “a little longer” before changing the timer.",
+    "practice": "Recall a small misunderstanding. Try “When I noticed …, I felt …, and I would like …” Read it back and leave space for the other person to respond.",
+    "caution": "Practice privately or with someone you trust. You choose whether to share it.",
+    "prompts": [
+      "What request would make your meaning clearer?"
+    ],
+    "dimensions": [
+      "Social",
+      "Emotional"
+    ]
+  },
+  {
+    "id": "lesson-14",
+    "code": "3.4",
+    "module": "Create",
+    "title": "Relationship & Boundaries",
+    "summary": "A boundary describes what you can offer and what you will do when a limit is reached. It is easier to follow through on an action you control, such as ending a call at a set time.",
+    "hook": "Telling someone when the kitchen closes gives you a limit you can keep.",
+    "practice": "Choose one request you receive often. Write a brief limit, then add what you can offer: “I can listen for ten minutes today. I can check in again on Friday.”",
+    "caution": "Use a private rehearsal if speaking up could put you at risk.",
+    "prompts": [
+      "What part of your boundary is within your control?"
+    ],
+    "dimensions": [
+      "Social",
+      "Occupational"
+    ],
+    "formerTitle": "Relationships & Boundaries"
+  },
+  {
+    "id": "lesson-15",
+    "code": "3.5",
+    "module": "Create",
+    "title": "Self-Talk & SMART Goals",
+    "summary": "The words you use with yourself can change how possible a goal feels. Replace an all-or-nothing judgment with one specific action. A SMART goal names what you will do, how you will recognize it and when you will try.",
+    "hook": "A recipe step is easier to follow when it says exactly what to do and when to stop.",
+    "practice": "Rewrite “I always put this off” as a workable plan: “After lunch on Tuesday I will spend five minutes on the first paragraph.” Choose your own cue, action and finish line.",
+    "caution": "Make the step achievable on an ordinary day, with room to adjust.",
+    "prompts": [
+      "How could you phrase your goal as an encouraging, measurable next step?"
+    ],
+    "dimensions": [
+      "Intellectual",
+      "Occupational"
+    ],
+    "formerTitle": "SMART Goals"
+  },
+  {
+    "id": "lesson-16",
+    "code": "4.1",
+    "module": "Integrate",
+    "title": "Self-Monitoring",
+    "summary": "Self-monitoring means observing a pattern while it is happening. A short note close to the event may capture something that is easy to forget by the end of the day.",
+    "hook": "Note what is on the stove while it cooks. A quick observation can be enough.",
+    "practice": "Choose one everyday activity. Once today, jot down when it happened, your energy and one detail about the setting. Read the note back as an observation.",
+    "caution": "Keep the check-in brief. You can stop tracking if it becomes burdensome.",
+    "prompts": [
+      "Which detail in your note would you like to watch for again?"
+    ],
+    "dimensions": [
+      "Physical",
+      "Emotional"
+    ]
+  },
+  {
+    "id": "lesson-17",
+    "code": "4.2",
+    "module": "Integrate",
+    "title": "Self-Evaluation",
+    "summary": "Self-evaluation compares what you intended with what actually happened. If a plan fell through during a busy shift, the timing may tell you more than a judgment about your effort.",
+    "hook": "Taste the dish and compare it with what you intended before adjusting the recipe.",
+    "practice": "Choose one recent plan. Write what you meant to try and what actually happened. Name one condition that helped and one that made the plan harder.",
+    "caution": "Include what was outside your control when you evaluate the result.",
+    "prompts": [
+      "Which part of the plan worked under today's conditions?"
+    ],
+    "dimensions": [
+      "Intellectual",
+      "Occupational"
+    ]
+  },
+  {
+    "id": "lesson-18",
+    "code": "4.3",
+    "module": "Integrate",
+    "title": "Self-Correction & Reframing",
+    "summary": "Reframing makes room for another explanation that fits the facts. If a friend has not replied, “They may be busy” is one possibility. You can leave the answer open until you know more.",
+    "hook": "Before deciding that a dish is ruined, check whether it simply needs more time.",
+    "practice": "Write a thought about a small setback. Underline the part you can verify. Add one other explanation and choose an action that makes sense under either explanation.",
+    "caution": "Keep real problems visible. You can change your interpretation and still ask for help.",
+    "prompts": [
+      "What other explanation fits the facts you have?"
+    ],
+    "dimensions": [
+      "Emotional",
+      "Intellectual"
+    ]
+  },
+  {
+    "id": "lesson-19",
+    "code": "4.4",
+    "module": "Integrate",
+    "title": "Time Management & Productivity",
+    "summary": "A day has limits on time, energy and attention. Planning around those limits can mean protecting a break or deciding which task can wait.",
+    "hook": "Work backward from serving time and leave a little room for a delay.",
+    "practice": "Choose one must-do and one could-do. Give the first a realistic time slot, including setup. Identify what you would move if the task took longer.",
+    "caution": "Leave room for rest, access needs and responsibilities to others.",
+    "prompts": [
+      "What can wait if your first task takes longer?"
+    ],
+    "dimensions": [
+      "Occupational",
+      "Financial",
+      "Physical"
+    ]
+  },
+  {
+    "id": "lesson-20",
+    "code": "4.5",
+    "module": "Integrate",
+    "title": "Self-Reflection & Creative Arts",
+    "summary": "A sketch, a rhythm or a few lines of writing can capture a day in a way a rating misses. The meaning belongs to you, even if nobody else would recognize it.",
+    "hook": "Sketching a plate can help you see a combination that a list would miss.",
+    "practice": "Draw a line showing how your energy moved today, or choose three words for its beginning, middle and end. Add a mark where something shifted.",
+    "caution": "You can keep the result private or set it aside unfinished.",
+    "prompts": [
+      "What did your drawing or words help you notice?"
+    ],
+    "dimensions": [
+      "Emotional",
+      "Spiritual",
+      "Intellectual"
+    ]
+  },
+  {
+    "id": "lesson-21",
+    "code": "5.1",
+    "module": "Protect",
+    "title": "Self-Care & Maintenance (Cleaning the Kitchen)",
+    "summary": "Maintenance includes the everyday care that keeps your life workable: eating, resting, dressing or making a space usable. An ordinary need can deserve attention before it becomes urgent.",
+    "hook": "Cleaning and maintaining your kitchen! Self-care isn't a luxury bath; it's sharpening your knives, wiping down the counters, and keeping the stoves working so you don't burn out.",
+    "practice": "Take a quick inventory of rest, food and space. Choose one small need you can meet now. Afterward, notice what became easier or what still needs support.",
+    "caution": "Allow for limited time and resources. Rest can be worth taking even when there is more to do.",
+    "prompts": [
+      "What fundamental maintenance need (rest, food, space) is your body requesting today?",
+      "How can you distinguish restorative care from avoidant procrastination?"
+    ],
+    "dimensions": [
+      "Physical",
+      "Environmental"
+    ]
+  },
+  {
+    "id": "lesson-22",
+    "code": "5.2",
+    "module": "Protect",
+    "title": "Meaning & Alignment (Why You're Cooking)",
+    "summary": "An action can feel meaningful because of whom it serves or what it expresses. Two minutes spent calling someone you care about might express a value as clearly as a large commitment.",
+    "hook": "Why are you cooking in the first place? Alignment is making sure the meals you cook actually nourish your life and reflect what matters most to you.",
+    "practice": "Name one thing that matters to you. Look over yesterday and find one moment that expressed it. Choose a small way to make room for that value again.",
+    "caution": "Let the action fit your circumstances. Meaning does not require a perfect day.",
+    "prompts": [
+      "Which of your daily activities felt most aligned with your core values this week?",
+      "What is one small change that would make your routine feel more meaningful?"
+    ],
+    "dimensions": [
+      "Spiritual",
+      "Occupational"
+    ]
+  },
+  {
+    "id": "lesson-23",
+    "code": "5.3",
+    "module": "Protect",
+    "title": "Active Listening (Listening to the Timer)",
+    "summary": "Active listening means giving someone time to finish and checking what you heard. A pause can help you hear the request underneath a story before offering advice.",
+    "hook": "Listening to the timer! Active listening is leaning in to hear the full message before you start reacting or turning off the stove.",
+    "practice": "In a willing conversation, put down one distraction. Reflect back one point in your own words and ask “Did I get that right?” Wait for the answer.",
+    "caution": "You can care about the speaker and still set a limit on your time or attention.",
+    "prompts": [
+      "When listening to others, what cues signal that your defense mechanism is getting triggered?",
+      "How does giving your full attention change the dynamic of a conversation?"
+    ],
+    "dimensions": [
+      "Social",
+      "Emotional"
+    ]
+  },
+  {
+    "id": "lesson-24",
+    "code": "5.4",
+    "module": "Protect",
+    "title": "Receiving Feedback (Tasting Notes from Other Chefs)",
+    "summary": "Useful feedback describes a behavior you can examine. Separate the observation from the speaker's interpretation, then decide what you want to try.",
+    "hook": "Tasting notes from another chef! Receiving feedback isn't an attack on your character; it's checking if the seasoning hits the mark for the diner.",
+    "practice": "Recall a specific piece of feedback. Write the observable part, a question you could ask for clarity and one change you might test.",
+    "caution": "You may decline demeaning or coercive feedback. Choose whose input you trust.",
+    "prompts": [
+      "What feedback have you received recently that challenged your ego but offered valuable growth?",
+      "How can you separate the usefulness of advice from the way it was delivered?"
+    ],
+    "dimensions": [
+      "Social",
+      "Occupational",
+      "Intellectual"
+    ]
+  },
+  {
+    "id": "lesson-25",
+    "code": "5.5",
+    "module": "Protect",
+    "title": "Accountability & Apologies (Owning a Burned Dish)",
+    "summary": "A repair starts with naming your action and acknowledging its impact. A concrete change can make an apology easier to understand and follow through on.",
+    "hook": "Owning a burned dish! Accountability isn't hiding the burnt toast under the counter—it's owning the mistake, cleaning the pan, and making it right.",
+    "practice": "Draft three lines: what I did, how it affected you, and what I will do differently. Read them aloud privately and remove an excuse if you hear one.",
+    "caution": "Own your part. You do not have to accept unfair blame or seek contact that feels unsafe.",
+    "prompts": [
+      "Where in your relationships would taking clear accountability restore trust and connection?",
+      "What makes a genuine apology effective compared to an excuse?"
+    ],
+    "dimensions": [
+      "Social",
+      "Emotional"
+    ]
+  },
+  {
+    "id": "lesson-26",
+    "code": "6.1",
+    "module": "Extend",
+    "title": "Supporting Others (Sharing Your Recipes)",
+    "summary": "Offering support starts with finding out what someone wants. Listening, sharing an idea and helping with a task are different offers, and the other person can choose.",
+    "hook": "Sharing your recipes! Supporting others isn't taking over their stove; it's offering encouragement and sharing techniques so they can cook their own meal.",
+    "practice": "Ask “Would it help to listen, brainstorm, or do something practical?” Offer one thing you can genuinely sustain. Give the person room to decline.",
+    "caution": "Keep your own limits in view. Support can be useful without taking over.",
+    "prompts": [
+      "How do you ensure you are supporting someone else's growth without taking on their emotional burden?",
+      "What recipe or skill have you learned that you can share with someone in your community?"
+    ],
+    "dimensions": [
+      "Social",
+      "Occupational"
+    ]
+  },
+  {
+    "id": "lesson-27",
+    "code": "6.2",
+    "module": "Extend",
+    "title": "Setting, Enforcing & Respecting Boundaries (Kitchen Rules)",
+    "summary": "A clear limit matters on both sides of a relationship. Practicing how to hear someone else's “no” is as useful as practicing how to give your own.",
+    "hook": "Enforcing kitchen rules! Clear boundaries protect the cooking environment for everyone. Clear is kind, and respecting limits keeps the kitchen safe.",
+    "practice": "Write one limit you need to communicate and an action you control. Then rehearse a short response to someone else's limit: “Thanks for telling me. I can work with that.”",
+    "caution": "If asserting a limit would be unsafe, prioritize distance and support.",
+    "prompts": [
+      "What boundary do you need to enforce consistently to protect your peace and energy?",
+      "How do you demonstrate respect when someone else sets a boundary with you?"
+    ],
+    "dimensions": [
+      "Social",
+      "Environmental"
+    ]
+  },
+  {
+    "id": "lesson-28",
+    "code": "6.3",
+    "module": "Extend",
+    "title": "Handling High Stress, Pressure & Triggers (Navigating the Lunch Rush)",
+    "summary": "During a rush, it can be hard to distinguish what needs attention now from what can wait. A familiar anchor gives you a moment to choose one next action.",
+    "hook": "Navigating the lunch rush! High pressure happens in every busy kitchen. Resilience is keeping your cool, pacing your actions, and trusting your preparation when orders pile up.",
+    "practice": "Find something steady to look at or touch. Let your breathing stay comfortable. Name the most immediate practical need and take one manageable step.",
+    "caution": "Skip breath holds or inward focus if they feel uncomfortable. In immediate danger, turn to real-world support.",
+    "prompts": [
+      "What somatic grounding anchor helps you stay steady during high-pressure situations?",
+      "How can you reframe a high-stress moment as an opportunity to practice mental flexibility?"
+    ],
+    "dimensions": [
+      "Physical",
+      "Occupational",
+      "Emotional"
+    ]
+  },
+  {
+    "id": "lesson-29",
+    "code": "6.4",
+    "module": "Extend",
+    "title": "Changing Circles & Environments (Upgrading Your Kitchen)",
+    "summary": "The spaces and people around you can make a new habit easier or harder to sustain. A small change in one setting can be a useful first experiment.",
+    "hook": "Upgrading your kitchen! As your skills grow, you outgrow old setups. Changing your environment is stepping into a kitchen that supports the chef you are becoming.",
+    "practice": "Choose a place or group you spend time in. Name one supportive feature and one obstacle. Try a reversible change such as moving a reminder or arranging a check-in.",
+    "caution": "Consider safety, cost and support before making a major change.",
+    "prompts": [
+      "What environmental or social changes would best support your next level of growth?",
+      "What old habit or setting are you ready to leave behind to make room for your evolution?"
+    ],
+    "dimensions": [
+      "Environmental",
+      "Financial",
+      "Social"
+    ]
+  },
+  {
+    "id": "lesson-30",
+    "code": "6.5",
+    "module": "Extend",
+    "title": "Gratitude & Flow States (Savoring the Meal)",
+    "summary": "Savoring means giving a good moment a little attention while it is here. Flow can happen when a task holds your interest and offers a challenge you can engage with.",
+    "hook": "Savoring the meal! At the end of the day, sit down and taste what you've cooked. Gratitude and flow are savoring the process, enjoying the meal, and celebrating how far you've come.",
+    "practice": "Recall one moment when you became absorbed in something. Notice a detail you enjoyed and what made the challenge workable. Choose when you might return to it and when to rest.",
+    "caution": "Gratitude can sit alongside difficulty. Leave room to pause even when an activity feels absorbing.",
+    "prompts": [
+      "What moment today allowed you to feel deeply engaged and in flow?",
+      "What three specific things about your journey are you genuinely grateful for right now?"
+    ],
+    "dimensions": [
+      "Spiritual",
+      "Emotional",
+      "Intellectual"
+    ]
+  }
+]

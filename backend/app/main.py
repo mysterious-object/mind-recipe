@@ -466,7 +466,7 @@ def get_curriculum_progress(identity: Tuple[str, Role] = Depends(actor)) -> Curr
     if progress is None:
         progress = {
             "member_id": member_id,
-            "curriculum_version": "2026.08.24",
+            "curriculum_version": "2026.12.04",
             "completed_lesson_ids": [],
             "completed_practice_ids": [],
             "current_lesson_id": "lesson-1",

@@ -390,9 +390,14 @@ class SqliteStore:
         return self.save_journey_settings(member_id, recommendation)
 
     def _journey_recommendation(self, member_id: str, active_goal: Optional[str]) -> Dict[str, Any]:
-        completed = set((self.get_curriculum_progress(member_id) or {}).get("completed_lesson_ids", []))
-        ordered = [f"lesson-{number}" for number in range(1, 16)]
-        default = next((lesson for lesson in ordered if lesson not in completed), "lesson-15")
+        progress = self.get_curriculum_progress(member_id) or {}
+        completed = set(progress.get("completed_lesson_ids", []))
+        if progress.get("curriculum_version") == "2026.12.04":
+            # The earlier lesson-12 has its own saved reflections and completions.
+            ordered = ["recipe-3.2" if n == 12 else f"lesson-{n}" for n in range(1, 31)]
+        else:
+            ordered = [f"lesson-{n}" for n in range(1, 16)]
+        default = next((lesson for lesson in ordered if lesson not in completed), ordered[-1])
         goal = (active_goal or "").lower()
         inputs: List[str] = []
         if active_goal:
@@ -452,7 +457,7 @@ class SqliteStore:
             reason = "You have completed the foundations; a grounding lesson is an optional next step."
         elif reason is None and default == "lesson-11":
             reason = "You have explored awareness and patterns; a direction-setting lesson is an optional next step."
-        elif reason is None and default == "lesson-15" and len(completed) >= 15:
+        elif reason is None and all(lesson in completed for lesson in ordered):
             reason = "You have completed the core journey. You can revisit any lesson or create a member-approved next step."
         elif reason is None:
             reason = "This is the next open lesson in your chosen journey."

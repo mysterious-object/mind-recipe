@@ -194,7 +194,7 @@ export function EmotionsActivation() {
                   onChange={(e) => handleSelect(parseInt(e.target.value))}
                   className="w-full h-3 rounded-lg appearance-none cursor-pointer"
                   style={{
-                    background: `linear-gradient(to right, 
+                    background: `linear-gradient(to right,
                       rgb(107, 114, 128) 0%, 
                       rgb(148, 163, 184) 20%, 
                       rgb(56, 189, 248) 40%, 

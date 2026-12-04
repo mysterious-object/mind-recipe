@@ -272,7 +272,7 @@ test('learning search, favorites, completion and private reflection survive relo
     JSON.stringify({ screen: 'learn', onboardingComplete: true, profile: {name: 'Alex'} })));
   await page.reload();
   await page.getByRole('textbox', { name: 'Search resources' }).fill('mindfulness');
-  await button(page, 'Favorite Mindfulness').click();
+  await button(page, 'Favorite Internal & External Cues (Mindfulness)').click();
   await page.setViewportSize({ width: 320, height: 720 });
   await page.addStyleTag({ content: 'html { font-size: 125% !important; }' });
   await page.waitForFunction(() => {
@@ -285,7 +285,7 @@ test('learning search, favorites, completion and private reflection survive relo
   });
   await noOverflow(page);
   await button(page, 'Favorites').click();
-  await button(page, 'View Mindfulness').click();
+  await button(page, 'View Internal & External Cues (Mindfulness)').click();
   await page.getByLabel('Private reflection').fill('An example reflection');
   await button(page, 'Save reflection').click();
   await page.getByText('Reflection saved on this device.').waitFor();
@@ -293,10 +293,43 @@ test('learning search, favorites, completion and private reflection survive relo
   await button(page, 'Completed').waitFor();
   await page.reload();
   await button(page, 'Favorites').click();
-  await button(page, 'View Mindfulness').click();
+  await button(page, 'View Internal & External Cues (Mindfulness)').click();
   assert.equal(await page.getByLabel('Private reflection').inputValue(), 'An example reflection');
   assert.equal(await button(page, 'Completed').isDisabled(), true);
   await noOverflow(page);
+});
+
+test('all six RECIPE modules open and old completions stay on the original lesson', async t => {
+  const page = await open(t);
+  await page.evaluate(() => {
+    localStorage.setItem('mindrecipe-clarity-preview-v1', JSON.stringify({ screen: 'learn', onboardingComplete: true }));
+    localStorage.setItem('mindrecipe-preview-library-v1', JSON.stringify({
+      progress: { completed_lesson_ids: ['lesson-12'], current_lesson_id: 'lesson-13' },
+      reflections: { 'lesson-12': 'Original reflection' },
+    }));
+  });
+  await page.setViewportSize({ width: 320, height: 886 });
+  await page.reload();
+  for (const [index, name] of ['Recognize', 'Explore', 'Create', 'Integrate', 'Protect', 'Extend'].entries()) {
+    await button(page, new RegExp(name + '.*0 of 5 complete')).click();
+    const lessons = page.getByRole('listitem').getByRole('button');
+    assert.equal(await lessons.count(), 5);
+    await lessons.nth(1).click();
+    await page.getByText(index + 1 + '.2 · ' + name, {exact:true}).waitFor();
+    assert.ok(await button(page, 'Mark complete').isEnabled());
+    assert.equal(await page.getByLabel('Private reflection').inputValue(), '');
+    await noOverflow(page);
+    await button(page, 'All resources').click();
+  }
+  await button(page, 'View Self-Talk & Beliefs').click();
+  assert.equal(await page.getByLabel('Private reflection').inputValue(), 'Original reflection');
+  assert.ok(await button(page, 'Completed').isDisabled());
+  await button(page, 'All resources').click();
+  await button(page, 'Financial').click();
+  await button(page, /View Time Management & Productivity/).click();
+  await button(page, 'Mark complete').click();
+  await button(page, /Continue to 4.5/).click();
+  await page.getByRole('heading', { name: 'Self-Reflection & Creative Arts' }).waitFor();
 });
 
 test('cover navigation keeps destination names legible and fits Connect and support controls', async t => {

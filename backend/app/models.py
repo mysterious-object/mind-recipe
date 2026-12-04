@@ -329,7 +329,7 @@ class MemberEventInput(BaseModel):
 
 class CurriculumProgressInput(BaseModel):
     curriculum_version: str = Field(min_length=1, max_length=40)
-    completed_lesson_ids: List[str] = Field(default_factory=list, max_length=30)
+    completed_lesson_ids: List[str] = Field(default_factory=list, max_length=1024)
     completed_practice_ids: List[str] = Field(default_factory=list, max_length=80)
     current_lesson_id: Optional[str] = Field(default=None, max_length=80)
     updated_at: datetime

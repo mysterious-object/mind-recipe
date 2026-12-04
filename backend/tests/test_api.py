@@ -511,6 +511,25 @@ def test_curriculum_progress_recomputes_an_explainable_next_lesson():
     assert "module_completed" in event_kinds
 
 
+def test_expanded_recipe_modules_retain_legacy_progress_and_reach_lesson_thirty():
+    reset_store()
+    account = client.post("/v1/auth/register", json={
+        "email": "modules@example.invalid", "display_name": "Modules", "password": "very-secure-passphrase"})
+    headers = {"authorization": f"Bearer {account.json()['access_token']}"}
+    progress = {
+        "curriculum_version": "2026.12.04",
+        "completed_lesson_ids": [f"lesson-{n}" for n in range(1, 30)] + ["recipe-3.2", "saved-example"],
+        "current_lesson_id": "lesson-30", "updated_at": datetime.now(timezone.utc).isoformat(),
+    }
+    saved = client.put("/v1/recipes/progress", headers=headers, json=progress)
+    assert saved.status_code == 200
+    assert set(saved.json()["completed_lesson_ids"]) == set(progress["completed_lesson_ids"])
+    journey = client.get("/v1/journey", headers=headers).json()
+    assert journey["recommended_module_id"] == "lesson-30"
+    assert "completed the core journey" not in journey["recommendation_reason"]
+
+
+
 def test_navigation_choices_adapt_journey_with_visible_provenance_and_alternatives():
     reset_store()
     account = client.post("/v1/auth/register", json={

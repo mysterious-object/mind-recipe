@@ -156,7 +156,7 @@ class ClarityLibrary {
     } else if (action == 'completeLesson') {
       library['progress'] = {
         ...progress,
-        'curriculum_version': '2026.08.24',
+        'curriculum_version': '2026.12.04',
         'completed_lesson_ids': {
           ...?progress['completed_lesson_ids'] as List?,
           payload['id'] as String,

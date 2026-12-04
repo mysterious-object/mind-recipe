@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowLeft, BookOpen, Check, ChevronRight, Search, Heart, BookMarked, FileText, Activity, Brain, Users, Dumbbell, Sparkles, Home } from 'lucide-react';
-import curriculum from '../data/curriculum.json';
+import { ArrowLeft, BookOpen, Check, ChevronRight, Search, Heart, BookMarked, FileText, Activity, Brain, Users, Dumbbell, Sparkles, Home, Briefcase, Wallet } from 'lucide-react';
+import earlierLessons from '../data/curriculum.json';
+import curriculum from '../data/recipe-lessons.json';
 import { useApp } from '../context/AppContext';
 import { useTheme } from '../hooks/useTheme';
 import { isNative, nativeRequest } from '../host';
 import { AppShell } from './AppShell';
 
-type Lesson = typeof curriculum[number];
+type Lesson = typeof earlierLessons[number];
+type CourseLesson = typeof curriculum[number];
 type Practice = { id: string; name: string; description: string; category: string };
 interface Library {
   saved?: Lesson[];
@@ -16,19 +18,26 @@ interface Library {
   legacyAvailable?: boolean;
   practicesOffline?: boolean;
 }
-type Resource = { id: string; title: string; summary: string; practice?: string; source: string; group: string };
+type Resource = { id: string; title: string; summary: string; practice?: string; source: string; group: string; course?: CourseLesson; earlier?: Lesson };
 type Action = 'refreshLibrary' | 'loadLibrary' | 'importLibrary' | 'completeLesson' | 'saveReflection';
 const previewKey = 'mindrecipe-preview-library-v1';
 
-// Editorial topic tags refer to the actual curriculum texts.
+const modules = [
+  { name: 'Recognize', aim: 'Notice your cues and learn what feels usual for you.' },
+  { name: 'Explore', aim: 'Trace the conditions and habits behind a response.' },
+  { name: 'Create', aim: 'Turn a value into a goal, a request or a boundary.' },
+  { name: 'Integrate', aim: 'Observe a pattern, try an adjustment and review what happened.' },
+  { name: 'Protect', aim: 'Make room for care, listening and repair.' },
+  { name: 'Extend', aim: 'Carry your skills into relationships and new settings.' },
+];
+const earlierById = new Map(earlierLessons.map(lesson => [lesson.id, lesson]));
+const courseIds = new Set(curriculum.map(lesson => lesson.id));
 const topicLessons = [
-  { name: 'Emotional', icon: Heart, ids: [1,2,4,5,8,9,10,12] },
-  { name: 'Intellectual', icon: Brain, ids: [3,7,12,15] },
-  { name: 'Physical', icon: Dumbbell, ids: [1,3,4,5,6,9] },
-  { name: 'Spiritual', icon: Sparkles, ids: [11] },
-  { name: 'Social', icon: Users, ids: [7,13,14] },
-  { name: 'Environmental', icon: Home, ids: [1,3,6,7] },
-].map(t => ({ ...t, ids: t.ids.map(n => 'lesson-' + n) }));
+  { name: 'Emotional', icon: Heart }, { name: 'Intellectual', icon: Brain },
+  { name: 'Physical', icon: Dumbbell }, { name: 'Spiritual', icon: Sparkles },
+  { name: 'Social', icon: Users }, { name: 'Environmental', icon: Home },
+  { name: 'Occupational', icon: Briefcase }, { name: 'Financial', icon: Wallet },
+];
 const formats = [
   { name: 'All', icon: null }, { name: 'Curriculum', icon: FileText },
   { name: 'Saved lessons', icon: BookMarked }, { name: 'Practices', icon: Activity }, { name: 'Favorites', icon: Heart },
@@ -54,6 +63,7 @@ export function Learn() {
   const [query, setQuery] = useState('');
   const [dimensions, setDimensions] = useState<string[]>([]);
   const [group, setGroup] = useState('All');
+  const [expandedModule, setExpandedModule] = useState<string>();
   const [detail, setDetail] = useState<Resource>();
   const [note, setNote] = useState('');
   const [notice, setNotice] = useState('');
@@ -80,7 +90,12 @@ export function Learn() {
     } catch (error) { reportError(error); } finally { setBusy(false); }
   };
   const resources: Resource[] = [
-    ...curriculum.map(item => ({ ...item, group: 'Curriculum' })),
+    ...curriculum.map(course => ({
+      id: course.id, title: course.title, summary: course.summary, practice: course.practice,
+      group: 'Curriculum', course, earlier: earlierById.get(course.id),
+      source: course.code + ' · ' + course.module,
+    })),
+    ...earlierLessons.filter(item => !courseIds.has(item.id)).map(item => ({ ...item, group: 'Curriculum' })),
     ...(data.saved ?? []).map(item => ({ ...item, group: 'Saved lessons', source: 'Saved lesson' })),
     ...(data.practices ?? []).map(item => ({
       id: 'practice-' + item.id, title: item.name, summary: item.description, source: item.category, group: 'Practices',
@@ -92,9 +107,15 @@ export function Learn() {
     ? favorites.filter(item => item !== id) : [...favorites, id] });
   const visible = resources.filter(item => (group === 'All' || group === item.group ||
     (group === 'Favorites' && favorites.includes(item.id))) &&
-    [item.title, item.summary, item.practice, item.source].join(' ').toLowerCase().includes(query.trim().toLowerCase()) &&
-    (!dimensions.length || dimensions.some(d => topicLessons.find(t => t.name === d)?.ids.includes(item.id))));
+    [item.title, item.summary, item.practice, item.source, item.course?.formerTitle,
+      item.course?.hook, item.course?.caution, ...(item.course?.prompts ?? []),
+      ...(item.course?.dimensions ?? []), item.earlier?.practice].join(' ').toLowerCase().includes(query.trim().toLowerCase()) &&
+    (!dimensions.length || dimensions.some(d => item.course?.dimensions.includes(d) || (item.id === 'lesson-12' && ['Emotional', 'Intellectual'].includes(d)))));
   const open = (item: Resource) => { setDetail(item); setNote(data.reflections?.[item.id] ?? ''); setNotice(''); window.scrollTo(0, 0); };
+  const courseResources = resources.filter(item => item.course);
+  const position = courseResources.findIndex(item => item.id === detail?.id);
+  const nextLesson = [...courseResources.slice(position + 1), ...courseResources.slice(0, Math.max(0, position))]
+    .find(item => !completed.includes(item.id));
   const card = 'rounded-2xl border p-5 shadow-sm ' + getSolidCardClasses();
   const favorite = (item: Resource) => <button type="button" onClick={() => toggle(item.id)}
     aria-label={'Favorite ' + item.title} aria-pressed={favorites.includes(item.id)} className="p-2 -m-2 rounded-full">
@@ -113,25 +134,34 @@ export function Learn() {
         <button aria-label={'View ' + item.title} disabled={!loaded} onClick={() => open(item)} className="flex items-center gap-2 text-sm text-purple-600 dark:text-purple-400">
           {completed.includes(item.id) && <Check size={14}/>}View <ChevronRight size={16}/></button>
       </article>)}</div></section>;
+  const showModules = (group === 'All' || group === 'Curriculum') && !query.trim() && !dimensions.length;
   const browsing = group === 'All' && !query && !dimensions.length;
   return <AppShell title="Mind Recipe" onBack={() => detail ? setDetail(undefined) : setScreen('home')} backLabel={detail ? 'Resources' : 'Home'}><main className={'max-w-4xl mx-auto px-6 py-8 pb-32 space-y-6 ' + getTextClasses()}>
     {detail ? <>
       <button onClick={() => setDetail(undefined)} className="inline-flex items-center gap-2 py-2"><ArrowLeft size={18} /> All resources</button>
       <article className={card + ' space-y-4'}>
-        <div className="flex items-center justify-between"><span className="text-sm">{detail.group}</span>{favorite(detail)}</div>
+        <div className="flex items-center justify-between"><span className="text-sm">{detail.course ? detail.source : detail.group}</span>{favorite(detail)}</div>
         <h2 className="text-2xl font-semibold">{detail.title}</h2><p>{detail.summary}</p>
+        {detail.course && <blockquote className="border-l-2 border-purple-400 pl-4">{detail.course.hook}</blockquote>}
         {detail.practice && <><h3 className="font-semibold">Try this practice</h3><p>{detail.practice}</p></>}
-        <p className={'text-sm ' + getSubtextClasses()}>{detail.source}</p>
+        {detail.course ? <>
+          <p className={'text-sm ' + getSubtextClasses()}>{detail.course.caution}</p>
+          {detail.earlier && <details><summary className="cursor-pointer">Earlier lesson practice</summary>
+            <p className="mt-2">{detail.earlier.practice}</p></details>}
+        </> : <p className={'text-sm ' + getSubtextClasses()}>{detail.source}</p>}
         {detail.group !== 'Practices' && <button disabled={busy || !loaded || completed.includes(detail.id)}
           className="rounded-full bg-purple-600 text-white px-5 py-3 disabled:opacity-60"
-          onClick={() => void perform('completeLesson', { id: detail.id, next: resources.find(r => r.group !== 'Practices' && r.id !== detail.id && !completed.includes(r.id))?.id ?? detail.id })}>
+          onClick={() => void perform('completeLesson', { id: detail.id, next: nextLesson?.id ?? detail.id })}>
           {completed.includes(detail.id) ? 'Completed' : 'Mark complete'}</button>}
       </article>
       <div className={card + ' space-y-3'}><label htmlFor="reflection" className="block font-semibold">Private reflection</label>
+        {detail.course && <ul className="list-disc space-y-2 pl-5">{detail.course.prompts.map(prompt => <li key={prompt}>{prompt}</li>)}</ul>}
         <textarea id="reflection" value={note} onChange={e => { setNote(e.target.value); setNotice(''); }} rows={4}
           className={'w-full rounded-xl border p-3 ' + getSolidCardClasses()} />
         <button disabled={busy || !loaded} onClick={() => void perform('saveReflection', { id: detail.id, text: note })}
           className="rounded-full bg-purple-600 text-white px-5 py-3">Save reflection</button><p role="status">{notice}</p></div>
+      {detail.course && nextLesson && completed.includes(detail.id) && <button className="min-h-[44px] text-purple-600 dark:text-purple-400"
+        onClick={() => open(nextLesson)}>Continue to {nextLesson.course?.code} · {nextLesson.title}</button>}
     </> : <>
       <header className="space-y-3"><div className="flex items-center gap-3"><div className="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-blue-500 to-purple-500 flex items-center justify-center text-white"><BookOpen size={20}/></div>
         <h1 className="text-2xl">Explore Resources</h1></div><p className={getSubtextClasses()}>Explore MindRecipe lessons and saved practices to support your daily life.</p></header>
@@ -152,7 +182,28 @@ export function Learn() {
       {data.practicesOffline && group === 'Practices' && <p>Saved practices are offline. <button onClick={() => void perform('refreshLibrary')}>Retry</button></p>}
       {browsing && section('Continue where you left off', resources.filter(r => r.id === data.progress?.current_lesson_id && !completed.includes(r.id)), true)}
       {browsing && section('Your favorites', visible.filter(item => favorites.includes(item.id)))}
-      {section(group === 'Favorites' ? 'Your favorites' : 'All resources', visible)}
+      {showModules ? <>
+        <section className="space-y-3"><h2 className="text-xl">RECIPE modules</h2>
+          {modules.map(({ name: module, aim }, index) => {
+            const lessons = visible.filter(item => item.course?.module === module);
+            const count = lessons.filter(item => completed.includes(item.id)).length;
+            const expanded = expandedModule === module;
+            return <div key={module} className={'rounded-xl border p-4 ' + getCardClasses()}>
+              <button className="w-full min-h-[44px] flex items-center justify-between gap-3 text-left" aria-expanded={expanded}
+                aria-label={module + ', ' + count + ' of ' + lessons.length + ' complete'}
+                onClick={() => setExpandedModule(expanded ? undefined : module)}>
+                <span><strong>{index + 1}. {module}</strong><span className="block my-1 text-sm">{aim}</span><span className={'block text-sm ' + getSubtextClasses()}>{count} of {lessons.length} complete</span></span>
+                <ChevronRight aria-hidden className={'shrink-0 ' + (expanded ? 'rotate-90' : '')}/></button>
+              {expanded && <ol className="mt-3 divide-y">{lessons.map(item => <li key={item.id}>
+                <button disabled={!loaded} className="w-full min-h-[44px] py-3 text-left flex gap-2 items-baseline" onClick={() => open(item)}>
+                  <span className="text-sm">{item.course?.code}</span><span>{item.title}</span>
+                  {completed.includes(item.id) && <Check size={16} aria-label="Completed" className="shrink-0"/>}
+                </button></li>)}</ol>}
+            </div>;
+          })}
+        </section>
+        {section('Other resources', visible.filter(item => !item.course))}
+      </> : section(group === 'Favorites' ? 'Your favorites' : query.trim() || dimensions.length ? 'Search results' : group, visible)}
       {!visible.length && !busy && <p>{group === 'Favorites' && !query ? 'Tap the heart on a resource to keep it here.' : 'No matching resources.'}</p>}
     </>}
   </main></AppShell>;
