@@ -2,4 +2,20 @@ import {defineConfig} from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import {viteSingleFile} from 'vite-plugin-singlefile';
-export default defineConfig({plugins:[react(),tailwindcss(),viteSingleFile()],build:{outDir:'../flutter/assets/clarity',emptyOutDir:true}});
+import lessons from './app/data/recipe-lessons.json';
+
+export default defineConfig({
+  plugins: [
+    react(), tailwindcss(), viteSingleFile(),
+    {
+      name: 'native-curriculum-order',
+      generateBundle() {
+        this.emitFile({
+          type: 'asset', fileName: 'lesson-order.json',
+          source: JSON.stringify(lessons.map(lesson => lesson.id)) + '\n',
+        });
+      },
+    },
+  ],
+  build: { outDir: '../flutter/assets/clarity', emptyOutDir: true },
+});

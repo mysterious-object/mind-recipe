@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -22,8 +23,77 @@ class _DelayedApi extends MindRecipeApiClient {
   }) async => throw Exception('offline');
 }
 
+class _ResumeApi extends MindRecipeApiClient {
+  Map<String, dynamic> remote = {
+    'curriculum_version': '2026.08.24',
+    'current_lesson_id': 'lesson-1',
+    'completed_lesson_ids': <String>[],
+    'completed_practice_ids': <String>[],
+    'updated_at': '2099-01-01T00:00:00Z',
+  };
+  bool online = false;
+
+  @override
+  Future<Map<String, dynamic>> getCurriculumProgress({required String token}) async {
+    if (!online) throw Exception('offline');
+    return remote;
+  }
+
+  @override
+  Future<Map<String, dynamic>> putCurriculumProgress({
+    required String token, required Map<String, dynamic> progress,
+  }) async => remote = Map.of(progress);
+
+  @override
+  Future<List<Map<String, dynamic>>> fetchRecipePractice({required String token}) async => [];
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  const email = 'resume@example.invalid';
+  ClarityLibrary library(_ResumeApi api) => ClarityLibrary(
+    ClarityStore(email), api,
+    AccountSession(token: 'test', email: email, displayName: 'Member'),
+  );
+
+  test('offline completion resumes at the next lesson after first sync and relaunch', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final api = _ResumeApi();
+    final first = library(api);
+    await first.update('completeLesson', {'id': 'lesson-1', 'next': 'lesson-2'});
+    await first.refresh();
+    first.close();
+    api.online = true;
+    final reopened = library(api);
+    final saved = await reopened.refresh();
+    expect(saved['needsSync'], false);
+    expect(api.remote['current_lesson_id'], 'lesson-2');
+    expect(api.remote['curriculum_version'], '2026.12.04');
+    expect(api.remote['completed_lesson_ids'], ['lesson-1']);
+    // A real, newer session can still advance the member on another device.
+    api.remote = {...api.remote, 'current_lesson_id': 'lesson-3',
+      'completed_lesson_ids': ['lesson-1', 'lesson-2'], 'updated_at': '2099-01-02T00:00:00Z'};
+    expect((await reopened.refresh())['progress']['current_lesson_id'], 'lesson-3');
+  });
+
+  test('an existing completed resume pointer is repaired and uploaded', () async {
+    final stale = {
+      'curriculum_version': '2026.08.24', 'current_lesson_id': 'lesson-11',
+      'completed_lesson_ids': ['lesson-11', 'lesson-12'], 'updated_at': '2026-01-01T00:00:00Z',
+    };
+    FlutterSecureStorage.setMockInitialValues({
+      '${ClarityStore(email).key}_library': jsonEncode({'progress': stale}),
+    });
+    final api = _ResumeApi()
+      ..remote = stale
+      ..online = true;
+    final app = library(api);
+    expect((await app.update('loadLibrary', {}))['progress']['current_lesson_id'], 'recipe-3.2');
+    expect((await app.refresh())['needsSync'], false);
+    expect(api.remote['current_lesson_id'], 'recipe-3.2');
+    expect(api.remote['completed_lesson_ids'], containsAll(['lesson-11', 'lesson-12']));
+  });
+
   test('offline completion, imported lessons and private notes stay with their member', () async {
     FlutterSecureStorage.setMockInitialValues({
       'mind_recipe_generated_lessons': '[{"id":"saved-1","title":"Saved"}]',

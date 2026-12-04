@@ -93,4 +93,4 @@ jobs:
         working-directory: clarity
       - run: npm run build && npm test
         working-directory: clarity
-      - run: git diff --exit-code -- flutter/assets/clarity/index.html
+      - run: git diff --exit-code -- flutter/assets/clarity/

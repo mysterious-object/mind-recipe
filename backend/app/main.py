@@ -470,7 +470,7 @@ def get_curriculum_progress(identity: Tuple[str, Role] = Depends(actor)) -> Curr
             "completed_lesson_ids": [],
             "completed_practice_ids": [],
             "current_lesson_id": "lesson-1",
-            "updated_at": datetime.now(timezone.utc).isoformat(),
+            "updated_at": datetime.fromtimestamp(0, timezone.utc).isoformat(),
         }
     return CurriculumProgress(**progress)
 

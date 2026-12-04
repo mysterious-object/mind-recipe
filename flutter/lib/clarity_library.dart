@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
+
 import 'app_services.dart';
 import 'clarity_store.dart';
 
@@ -86,15 +88,25 @@ class ClarityLibrary {
     }
   }
 
+  static final _lessonOrder = rootBundle
+      .loadString('assets/clarity/lesson-order.json')
+      .then((raw) => List<String>.from(jsonDecode(raw) as List));
+
   Map<String, dynamic> _merge(Map a, Map b) {
     final localTime = DateTime.tryParse(a['updated_at']?.toString() ?? '');
     final remoteTime = DateTime.tryParse(b['updated_at']?.toString() ?? '');
+    // Older servers date the empty first-lesson placeholder at read time.
+    final emptyDefault = b['current_lesson_id'] == 'lesson-1' &&
+        (b['completed_lesson_ids'] as List? ?? []).isEmpty &&
+        (b['completed_practice_ids'] as List? ?? []).isEmpty;
+    final keepLocal = (emptyDefault &&
+            (a['completed_lesson_ids'] as List? ?? []).isNotEmpty) ||
+        (localTime != null &&
+            (remoteTime == null || localTime.isAfter(remoteTime)));
     return {
       ...a.cast<String, dynamic>(),
       ...b.cast<String, dynamic>(),
-      if (localTime != null &&
-          (remoteTime == null || localTime.isAfter(remoteTime)))
-        ...a.cast<String, dynamic>(),
+      if (keepLocal) ...a.cast<String, dynamic>(),
       for (final key in ['completed_lesson_ids', 'completed_practice_ids'])
         key: {...?a[key] as List?, ...?b[key] as List?}.toList(),
     };
@@ -167,7 +179,27 @@ class ClarityLibrary {
       };
       library['needsSync'] = true;
     }
-    if (action == 'loadLibrary') return library;
+    // Repair pointers persisted by 2164 or invalidated by a cross-device merge.
+    final merged = library['progress'] as Map?;
+    final completed = (merged?['completed_lesson_ids'] as List? ?? []).toSet();
+    final current = merged?['current_lesson_id'] as String?;
+    var repaired = false;
+    if (merged != null && completed.isNotEmpty &&
+        (current == null || completed.contains(current))) {
+      final order = await _lessonOrder;
+      final start = current == null ? 0 : order.indexOf(current) + 1;
+      final following = [...order.skip(start), ...order.take(start)];
+      final index = following.indexWhere((id) => !completed.contains(id));
+      final next = index < 0 ? null : following[index];
+      if (current != next) {
+        merged['current_lesson_id'] = next;
+        merged['curriculum_version'] = '2026.12.04';
+        merged['updated_at'] = DateTime.now().toUtc().toIso8601String();
+        library['needsSync'] = true;
+        repaired = true;
+      }
+    }
+    if (action == 'loadLibrary' && !repaired) return library;
     await store.storage.write(key: _key, value: jsonEncode(library));
     if (library['importedLegacy'] == true) {
       await store.storage.write(key: _importOwnerKey, value: store.owner);

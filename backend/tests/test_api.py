@@ -493,6 +493,10 @@ def test_curriculum_progress_recomputes_an_explainable_next_lesson():
     account = client.post("/v1/auth/register", json={
         "email": "curriculum@example.com", "display_name": "Curriculum", "password": "very-secure-passphrase"})
     headers = {"authorization": f"Bearer {account.json()['access_token']}"}
+    default = client.get("/v1/recipes/progress", headers=headers).json()
+    assert default["curriculum_version"] == "2026.12.04"
+    assert default["current_lesson_id"] == "lesson-1"
+    assert default["updated_at"].startswith("1970-01-01T00:00:00")
     initial = client.get("/v1/journey", headers=headers)
     assert initial.json()["recommended_module_id"] == "lesson-1"
     progress = client.put("/v1/recipes/progress", headers=headers, json={
