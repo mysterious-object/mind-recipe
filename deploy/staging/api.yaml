@@ -92,6 +92,9 @@ spec:
             - secretRef:
                 name: mind-recipe-runtime
                 optional: true
+            - secretRef:
+                name: mind-recipe-curriculum-editor-2166
+                optional: true
           volumeMounts:
             - name: source
               mountPath: /app/app
@@ -122,8 +125,16 @@ spec:
             periodSeconds: 20
       volumes:
         - name: source
-          configMap:
-            name: mind-recipe-api-source
+          projected:
+            sources:
+              - configMap:
+                  name: mind-recipe-api-source
+              - configMap:
+                  name: mind-recipe-curriculum-assets
+                  items:
+                    - {key: editor.html, path: curriculum_data/editor.html}
+                    - {key: modules.json, path: curriculum_data/modules.json}
+                    - {key: recipe-lessons.json, path: curriculum_data/recipe-lessons.json}
         - name: python-site
           emptyDir: {}
         - name: staging-data
