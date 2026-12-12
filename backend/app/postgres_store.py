@@ -93,6 +93,10 @@ CREATE TABLE IF NOT EXISTS practice_recommendation_feedback (
     PRIMARY KEY (member_id, recommendation_id)
 );
 
+CREATE TABLE IF NOT EXISTS curriculum_modules (
+    id TEXT PRIMARY KEY, created_at TEXT NOT NULL, revision INTEGER NOT NULL,
+    draft TEXT NOT NULL, published TEXT
+);
 CREATE TABLE IF NOT EXISTS curriculum_progress (
     member_id TEXT PRIMARY KEY, curriculum_version TEXT NOT NULL,
     completed_lesson_ids TEXT NOT NULL DEFAULT '[]',

@@ -7,6 +7,10 @@ TART_IMAGE=${MIND_RECIPE_TART_IMAGE:-ghcr.io/cirruslabs/macos-sequoia-xcode@sha2
 TART_VM=${MIND_RECIPE_TART_VM:-mind-recipe-xcode-16-4}
 API_URL=${MIND_RECIPE_STAGING_API_URL:?staging API URL is required}
 SHARED_NAME=mind-recipe-workspace
+catalog_flag=''
+if [[ "${MIND_RECIPE_BUILD_CATALOG:-false}" == true ]]; then
+  catalog_flag='--dart-define=MIND_RECIPE_RELEASE_CATALOG=true'
+fi
 
 command -v tart >/dev/null
 command -v sshpass >/dev/null || {
@@ -62,7 +66,7 @@ done
   flutter --version
   flutter pub get
   bash '../ci/test_ios_native.sh'
-  flutter build ios --release --no-codesign --dart-define=MIND_RECIPE_API_BASE='$API_URL'
+  flutter build ios --release --no-codesign $catalog_flag --dart-define=MIND_RECIPE_API_BASE='$API_URL'
   rm -rf build/ios/ipa/Payload
   mkdir -p build/ios/ipa/Payload
   cp -R build/ios/iphoneos/Runner.app build/ios/ipa/Payload/

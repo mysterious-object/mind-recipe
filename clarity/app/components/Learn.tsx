@@ -1,16 +1,19 @@
 import React, { useEffect, useState } from 'react';
 import { ArrowLeft, BookOpen, Check, ChevronRight, Search, Heart, BookMarked, FileText, Activity, Brain, Users, Dumbbell, Sparkles, Home, Briefcase, Wallet } from 'lucide-react';
 import earlierLessons from '../data/curriculum.json';
-import curriculum from '../data/recipe-lessons.json';
+import seedLessons from '../../../backend/app/curriculum_data/recipe-lessons.json';
+import seedModules from '../../../backend/app/curriculum_data/modules.json';
 import { useApp } from '../context/AppContext';
 import { useTheme } from '../hooks/useTheme';
 import { isNative, nativeRequest } from '../host';
 import { AppShell } from './AppShell';
 
 type Lesson = typeof earlierLessons[number];
-type CourseLesson = typeof curriculum[number];
+type CourseLesson = typeof seedLessons[number];
+type PublishedModule = typeof seedModules[number] & { lessons: Omit<CourseLesson, 'code' | 'module'>[] };
 type Practice = { id: string; name: string; description: string; category: string };
 interface Library {
+  modules?: PublishedModule[];
   saved?: Lesson[];
   practices?: Practice[];
   progress?: { completed_lesson_ids?: string[]; current_lesson_id?: string };
@@ -18,20 +21,14 @@ interface Library {
   legacyAvailable?: boolean;
   practicesOffline?: boolean;
 }
-type Resource = { id: string; title: string; summary: string; practice?: string; source: string; group: string; course?: CourseLesson; earlier?: Lesson };
+type Resource = { id: string; title: string; summary: string; practice?: string; source: string; group: string; course?: CourseLesson & { moduleId: string }; earlier?: Lesson };
 type Action = 'refreshLibrary' | 'loadLibrary' | 'importLibrary' | 'completeLesson' | 'saveReflection';
 const previewKey = 'mindrecipe-preview-library-v1';
 
-const modules = [
-  { name: 'Recognize', aim: 'Notice your cues and learn what feels usual for you.' },
-  { name: 'Explore', aim: 'Trace the conditions and habits behind a response.' },
-  { name: 'Create', aim: 'Turn a value into a goal, a request or a boundary.' },
-  { name: 'Integrate', aim: 'Observe a pattern, try an adjustment and review what happened.' },
-  { name: 'Protect', aim: 'Make room for care, listening and repair.' },
-  { name: 'Extend', aim: 'Carry your skills into relationships and new settings.' },
-];
+const bundledModules: PublishedModule[] = seedModules.map(module => ({
+  ...module, lessons: seedLessons.filter(lesson => lesson.module === module.name),
+}));
 const earlierById = new Map(earlierLessons.map(lesson => [lesson.id, lesson]));
-const courseIds = new Set(curriculum.map(lesson => lesson.id));
 const topicLessons = [
   { name: 'Emotional', icon: Heart }, { name: 'Intellectual', icon: Brain },
   { name: 'Physical', icon: Dumbbell }, { name: 'Spiritual', icon: Sparkles },
@@ -89,6 +86,11 @@ export function Learn() {
       setNotice(action === 'saveReflection' ? 'Reflection saved on this device.' : '');
     } catch (error) { reportError(error); } finally { setBusy(false); }
   };
+  const modules = data.modules ?? bundledModules;
+  const curriculum = modules.flatMap((module, m) => module.lessons.map((lesson, l) => ({
+    ...lesson, module: module.name, moduleId: module.id, code: (m + 1) + '.' + (l + 1),
+  })));
+  const courseIds = new Set(curriculum.map(lesson => lesson.id));
   const resources: Resource[] = [
     ...curriculum.map(course => ({
       id: course.id, title: course.title, summary: course.summary, practice: course.practice,
@@ -184,14 +186,14 @@ export function Learn() {
       {browsing && section('Your favorites', visible.filter(item => favorites.includes(item.id)))}
       {showModules ? <>
         <section className="space-y-3"><h2 className="text-xl">RECIPE modules</h2>
-          {modules.map(({ name: module, aim }, index) => {
-            const lessons = visible.filter(item => item.course?.module === module);
+          {modules.map(({ id, name: module, aim }, index) => {
+            const lessons = visible.filter(item => item.course?.moduleId === id);
             const count = lessons.filter(item => completed.includes(item.id)).length;
-            const expanded = expandedModule === module;
-            return <div key={module} className={'rounded-xl border p-4 ' + getCardClasses()}>
+            const expanded = expandedModule === id;
+            return <div key={id} className={'rounded-xl border p-4 ' + getCardClasses()}>
               <button className="w-full min-h-[44px] flex items-center justify-between gap-3 text-left" aria-expanded={expanded}
                 aria-label={module + ', ' + count + ' of ' + lessons.length + ' complete'}
-                onClick={() => setExpandedModule(expanded ? undefined : module)}>
+                onClick={() => setExpandedModule(expanded ? undefined : id)}>
                 <span><strong>{index + 1}. {module}</strong><span className="block my-1 text-sm">{aim}</span><span className={'block text-sm ' + getSubtextClasses()}>{count} of {lessons.length} complete</span></span>
                 <ChevronRight aria-hidden className={'shrink-0 ' + (expanded ? 'rotate-90' : '')}/></button>
               {expanded && <ol className="mt-3 divide-y">{lessons.map(item => <li key={item.id}>

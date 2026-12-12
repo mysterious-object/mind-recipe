@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mind_recipe/app_services.dart';
@@ -8,6 +9,8 @@ import 'package:mind_recipe/clarity_library.dart';
 import 'package:mind_recipe/clarity_store.dart';
 
 class _DelayedApi extends MindRecipeApiClient {
+  @override
+  Future<List<dynamic>> getPublishedModules({required String token}) async => throw Exception('offline');
   final pending = Completer<Map<String, dynamic>>();
   @override
   Future<Map<String, dynamic>> getCurriculumProgress({required String token}) =>
@@ -32,6 +35,13 @@ class _ResumeApi extends MindRecipeApiClient {
     'updated_at': '2099-01-01T00:00:00Z',
   };
   bool online = false;
+  List<dynamic> modules = [];
+  @override
+  Future<List<dynamic>> getPublishedModules({required String token}) async {
+    if (modules.isEmpty || !online) throw Exception('offline');
+    return modules;
+  }
+
 
   @override
   Future<Map<String, dynamic>> getCurriculumProgress({required String token}) async {
@@ -75,6 +85,44 @@ void main() {
       'completed_lesson_ids': ['lesson-1', 'lesson-2'], 'updated_at': '2099-01-02T00:00:00Z'};
     expect((await reopened.refresh())['progress']['current_lesson_id'], 'lesson-3');
   });
+
+  test('published lessons are available offline and included in resume order', () async {
+    FlutterSecureStorage.setMockInitialValues({});
+    final api = _ResumeApi()
+      ..online = true
+      ..modules = [
+        {
+          'id': 'recognize', 'name': 'Recognize',
+          'lessons': [{'id': 'lesson-1'}],
+        },
+        {
+          'id': 'module-extra', 'name': 'Practice',
+          'lessons': [{'id': 'module-extra-first'}],
+        },
+      ];
+    final first = library(api);
+    await first.refresh();
+    first.close();
+    api.online = false;
+    final reopened = library(api);
+    expect((await reopened.refresh())['modules'], api.modules);
+    final saved = await reopened.update('completeLesson', {'id': 'lesson-1', 'next': 'lesson-1'});
+    expect(saved['progress']['current_lesson_id'], 'module-extra-first');
+    reopened.close();
+  });
+
+  test('release build loads its own catalog over stale cached and server catalogs', () async {
+    final expected = jsonDecode(await rootBundle.loadString('assets/clarity/release-catalog.json'));
+    final stale = [{'id': 'stale', 'name': 'Old content', 'lessons': []}];
+    FlutterSecureStorage.setMockInitialValues({
+      '${ClarityStore(email).key}_library': jsonEncode({'modules': stale}),
+    });
+    final api = _ResumeApi()..online = true..modules = stale;
+    final app = library(api);
+    expect((await app.update('loadLibrary', {}))['modules'], expected);
+    expect((await app.refresh())['modules'], expected);
+    app.close();
+  }, skip: !const bool.fromEnvironment('MIND_RECIPE_RELEASE_CATALOG'));
 
   test('an existing completed resume pointer is repaired and uploaded', () async {
     final stale = {

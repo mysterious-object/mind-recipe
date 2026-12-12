@@ -27,3 +27,6 @@ dev = ["pytest>=8,<9"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
+
+[tool.setuptools.package-data]
+app = ["curriculum_data/*.json", "curriculum_data/*.html"]

@@ -1,0 +1,83 @@
+// Standalone SCM pipeline using the same credential and macOS runner as ci/Jenkinsfile.
+def prepareReleaseTools() {
+  sh '''
+          python3 -m venv .release-env
+          .release-env/bin/pip --disable-pip-version-check -q install 'pydantic>=2.7,<3' 'google-api-python-client>=2.100,<3'
+        '''
+}
+
+pipeline {
+  agent none
+  triggers { cron('H/10 * * * *') }
+  options { disableConcurrentBuilds(); skipDefaultCheckout(); timestamps(); buildDiscarder(logRotator(numToKeepStr: '30')) }
+  environment {
+    MIND_RECIPE_STAGING_API_URL = 'https://staging-api.mindrecipe.142.93.201.156.sslip.io'
+    MIND_RECIPE_BUILD_CATALOG = 'true'
+  }
+  stages {
+    stage('Check approved Drive submissions') {
+      agent { label 'built-in' }
+      steps {
+        checkout scm
+        prepareReleaseTools()
+        withCredentials([file(credentialsId: 'mind-recipe-google-drive-service-account', variable: 'GOOGLE_APPLICATION_CREDENTIALS')]) {
+          script {
+            def timer = currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause')
+            if (timer) {
+              sh '.release-env/bin/python ci/curriculum_release.py prepare'
+            } else {
+              sh '.release-env/bin/python ci/curriculum_release.py prepare --manual'
+            }
+          }
+        }
+        script {
+          env.RELEASE_READY = fileExists('.release/plan.json') ? 'true' : 'false'
+          if (env.RELEASE_READY == 'true') {
+            stash name: 'catalog-plan', includes: '.release/plan.json', useDefaultExcludes: false
+          }
+        }
+      }
+    }
+    stage('Build and verify both platforms') {
+      when { beforeAgent true; expression { env.RELEASE_READY == 'true' } }
+      agent { label 'flutter' }
+      steps {
+        deleteDir()
+        checkout scm
+        unstash 'catalog-plan'
+        sh '''
+          set -eu
+          bash ci/check_mobile_build_host.sh
+          npm ci --prefix clarity --no-audit --no-fund
+          npm run build --prefix clarity
+          python3 ci/curriculum_release.py materialize
+          cd flutter
+          flutter pub get
+          flutter analyze --no-fatal-infos --no-fatal-warnings
+          flutter test --no-pub
+          flutter test --no-pub --dart-define=MIND_RECIPE_RELEASE_CATALOG=true \
+            --name 'release build loads its own catalog' test/clarity_library_test.dart
+          flutter build apk --release --target-platform android-arm64 --no-pub \
+            --dart-define=MIND_RECIPE_RELEASE_CATALOG=true --dart-define=MIND_RECIPE_API_BASE="$MIND_RECIPE_STAGING_API_URL"
+          cd ..
+          bash ci/build_ios_in_tart.sh
+          python3 ci/curriculum_release.py package
+        '''
+        stash name: 'catalog-installers', includes: '.release/*.zip', useDefaultExcludes: false
+      }
+    }
+    stage('Deliver verified installers') {
+      when { beforeAgent true; expression { env.RELEASE_READY == 'true' } }
+      agent { label 'built-in' }
+      steps {
+        checkout scm
+        unstash 'catalog-plan'
+        unstash 'catalog-installers'
+        prepareReleaseTools()
+        withCredentials([file(credentialsId: 'mind-recipe-google-drive-service-account', variable: 'GOOGLE_APPLICATION_CREDENTIALS')]) {
+          sh '.release-env/bin/python ci/curriculum_release.py deliver'
+        }
+      }
+    }
+  }
+}

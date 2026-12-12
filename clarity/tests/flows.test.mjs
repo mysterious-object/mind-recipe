@@ -393,3 +393,36 @@ test('assessment actions and Insights tabs fit the cover screen', async t => {
     }
   }
 });
+
+test('published module order and renamed lessons retain saved progress and notes', async t => {
+  const page = await open(t);
+  await page.evaluate(() => {
+    const lesson = {
+      id: 'lesson-1', title: 'Updated title', summary: 'Updated text', hook: '',
+      practice: '', caution: '', prompts: [], dimensions: [],
+    };
+    localStorage.setItem('mindrecipe-clarity-preview-v1', JSON.stringify({
+      screen: 'learn', onboardingComplete: true, profile: { favoriteResources: ['lesson-1'] },
+    }));
+    localStorage.setItem('mindrecipe-preview-library-v1', JSON.stringify({
+      modules: [
+        { id: 'recognize', name: 'Updated module', aim: '', lessons: [lesson] },
+        { id: 'module-extra', name: 'New module', aim: '', lessons: [
+          { ...lesson, id: 'module-extra-first', title: 'A new lesson' },
+        ] },
+      ],
+      progress: { completed_lesson_ids: ['lesson-1'], current_lesson_id: 'module-extra-first' },
+      reflections: { 'lesson-1': 'My original note' },
+    }));
+  });
+  await page.reload();
+  await button(page, 'Updated module, 1 of 1 complete').click();
+  await button(page, /1\.1.*Updated title/).click();
+  assert.equal(await page.getByLabel('Private reflection').inputValue(), 'My original note');
+  assert.equal(await button(page, 'Favorite Updated title').getAttribute('aria-pressed'), 'true');
+  await button(page, /Continue to 2\.1/).click();
+  await page.getByRole('heading', { name: 'A new lesson' }).waitFor();
+  await button(page, 'Mark complete').click();
+  await button(page, 'All resources').click();
+  await button(page, 'New module, 1 of 1 complete').waitFor();
+});

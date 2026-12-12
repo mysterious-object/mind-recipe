@@ -22,6 +22,11 @@ class ClarityLibrary {
   String get _key => '${store.key}_library';
   Future<void> flush() => _pending;
 
+  static const _useBuildCatalog = bool.fromEnvironment('MIND_RECIPE_RELEASE_CATALOG');
+  static final _buildModules = rootBundle
+      .loadString('assets/clarity/release-catalog.json')
+      .then((raw) => jsonDecode(raw) as List);
+
   Future<void> _network = Future.value();
   bool _active = true;
   void close() {
@@ -39,6 +44,13 @@ class ClarityLibrary {
       if (!_active) return;
       final packet = <String, dynamic>{};
       await Future.wait([
+        if (!_useBuildCatalog) () async {
+          try {
+            packet['modules'] = await api.getPublishedModules(token: account.token);
+          } on Exception {
+            // Keep the last published catalog or use the original bundled course.
+          }
+        }(),
         () async {
           try {
             packet['progress'] = await api.getCurriculumProgress(
@@ -117,6 +129,7 @@ class ClarityLibrary {
     final library = raw == null
         ? <String, dynamic>{}
         : jsonDecode(raw) as Map<String, dynamic>;
+    if (_useBuildCatalog) library['modules'] = await _buildModules;
     final progress = Map<String, dynamic>.from(library['progress'] ?? {});
     if (action == 'importLibrary' || action == 'loadLibrary') {
       final imported = await store.storage.read(key: _importOwnerKey);
@@ -153,6 +166,7 @@ class ClarityLibrary {
     } else if (action == 'mergeRemote' || action == 'acknowledge') {
       if (payload['progress'] is Map)
         library['progress'] = _merge(progress, payload['progress']);
+      if (payload.containsKey('modules')) library['modules'] = payload['modules'];
       if (payload.containsKey('practices'))
         library['practices'] = payload['practices'];
       if (payload.containsKey('practicesOffline'))
@@ -186,7 +200,11 @@ class ClarityLibrary {
     var repaired = false;
     if (merged != null && completed.isNotEmpty &&
         (current == null || completed.contains(current))) {
-      final order = await _lessonOrder;
+      final modules = library['modules'] as List?;
+      final order = modules == null ? await _lessonOrder : <String>[
+        for (final module in modules)
+          for (final lesson in module['lessons']) lesson['id'] as String,
+      ];
       final start = current == null ? 0 : order.indexOf(current) + 1;
       final following = [...order.skip(start), ...order.take(start)];
       final index = following.indexWhere((id) => !completed.contains(id));
@@ -200,7 +218,8 @@ class ClarityLibrary {
       }
     }
     if (action == 'loadLibrary' && !repaired) return library;
-    await store.storage.write(key: _key, value: jsonEncode(library));
+    final stored = _useBuildCatalog ? (Map.of(library)..remove('modules')) : library;
+    await store.storage.write(key: _key, value: jsonEncode(stored));
     if (library['importedLegacy'] == true) {
       await store.storage.write(key: _importOwnerKey, value: store.owner);
     }

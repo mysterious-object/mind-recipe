@@ -23,6 +23,7 @@ from .models import (
     JourneySettings, JourneySettingsInput, RecipeProposal, RecipeProposalInput,
     RecipeProposalDecision, MemoryCard, MemoryCardInput, MemoryProposal, MemoryProposalDecision, MemoryProposalInput, MemberEventInput,
 )
+from .curriculum import router as curriculum_router, published as published_curriculum
 from .repository import store
 
 @asynccontextmanager
@@ -57,6 +58,16 @@ def actor(
     if settings.development:
         return x_mind_recipe_user or "dev-member", x_mind_recipe_role
     raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="authenticated bearer identity required")
+
+
+app.include_router(curriculum_router)
+
+
+@app.get("/v1/curriculum/published")
+def read_published_curriculum(authorization: Optional[str] = Header(default=None), identity: Tuple[str, Role] = Depends(actor)):
+    if not authorization or not authorization.lower().startswith("bearer "):
+        raise HTTPException(401, "Sign in to read published modules.")
+    return published_curriculum()
 
 
 def audit(actor_id: str, action: str, resource_type: str, resource_id: str) -> None:

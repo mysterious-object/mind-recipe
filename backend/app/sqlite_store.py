@@ -145,6 +145,10 @@ class SqliteStore:
                     PRIMARY KEY (member_id, recommendation_id)
                 );
 
+                CREATE TABLE IF NOT EXISTS curriculum_modules (
+                    id TEXT PRIMARY KEY, created_at TEXT NOT NULL, revision INTEGER NOT NULL,
+                    draft TEXT NOT NULL, published TEXT
+                );
                 CREATE TABLE IF NOT EXISTS curriculum_progress (
                     member_id TEXT PRIMARY KEY,
                     curriculum_version TEXT NOT NULL,
@@ -1053,6 +1057,26 @@ class SqliteStore:
         progress["completed_lesson_ids"] = json.loads(progress["completed_lesson_ids"])
         progress["completed_practice_ids"] = json.loads(progress["completed_practice_ids"])
         return progress
+
+    def curriculum_modules(self):
+        with self._connect() as conn:
+            return conn.execute("SELECT * FROM curriculum_modules ORDER BY created_at, id").fetchall()
+
+    def save_curriculum_module(self, module_id, revision, body, publish):
+        with self._connect() as conn:
+            if revision == 0:
+                result = conn.execute(
+                    "INSERT INTO curriculum_modules (id, created_at, revision, draft, published) "
+                    "VALUES (?, ?, 1, ?, ?) ON CONFLICT(id) DO NOTHING",
+                    (module_id, datetime.now(timezone.utc).isoformat(), body, body if publish else None),
+                )
+            else:
+                result = conn.execute(
+                    "UPDATE curriculum_modules SET revision=revision+1, draft=?, published=COALESCE(?, published) "
+                    "WHERE id=? AND revision=?",
+                    (body, body if publish else None, module_id, revision),
+                )
+            return result.rowcount == 1
 
     def merge_curriculum_progress(self, member_id: str, payload: Dict[str, Any]) -> Dict[str, Any]:
         existing = self.get_curriculum_progress(member_id)

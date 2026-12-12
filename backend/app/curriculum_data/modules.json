@@ -1,0 +1,32 @@
+[
+  {
+    "id": "recognize",
+    "name": "Recognize",
+    "aim": "Notice your cues and learn what feels usual for you."
+  },
+  {
+    "id": "explore",
+    "name": "Explore",
+    "aim": "Trace the conditions and habits behind a response."
+  },
+  {
+    "id": "create",
+    "name": "Create",
+    "aim": "Turn a value into a goal, a request or a boundary."
+  },
+  {
+    "id": "integrate",
+    "name": "Integrate",
+    "aim": "Observe a pattern, try an adjustment and review what happened."
+  },
+  {
+    "id": "protect",
+    "name": "Protect",
+    "aim": "Make room for care, listening and repair."
+  },
+  {
+    "id": "extend",
+    "name": "Extend",
+    "aim": "Carry your skills into relationships and new settings."
+  }
+]

@@ -697,6 +697,24 @@ class MindRecipeApiClient {
     }
   }
 
+  Future<List<dynamic>> getPublishedModules({required String token}) async {
+    final response = await _client
+        .get(Uri.parse('$mindRecipeApiBase/v1/curriculum/published'),
+            headers: _memberHeaders(token))
+        .timeout(const Duration(seconds: 8));
+    if (response.statusCode != 200) {
+      throw const ApiException('Published modules are currently unavailable.');
+    }
+    final catalog = jsonDecode(utf8.decode(response.bodyBytes));
+    final modules = catalog is Map ? catalog['modules'] : null;
+    if (modules is! List || modules.isEmpty ||
+        modules.any((m) => m is! Map || m['lessons'] is! List ||
+            m['id'] is! String || m['name'] is! String)) {
+      throw const FormatException('Invalid module catalog.');
+    }
+    return modules;
+  }
+
   Future<Map<String, dynamic>> getCurriculumProgress({
     required String token,
   }) async {

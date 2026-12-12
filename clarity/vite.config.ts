@@ -2,7 +2,7 @@ import {defineConfig} from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import {viteSingleFile} from 'vite-plugin-singlefile';
-import lessons from './app/data/recipe-lessons.json';
+import lessons from '../backend/app/curriculum_data/recipe-lessons.json';
 
 export default defineConfig({
   plugins: [
