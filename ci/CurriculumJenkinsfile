@@ -16,7 +16,7 @@ pipeline {
   }
   stages {
     stage('Check approved Drive submissions') {
-      agent { label 'built-in' }
+      agent { label 'flutter' }
       steps {
         checkout scm
         prepareReleaseTools()
@@ -68,7 +68,7 @@ pipeline {
     }
     stage('Deliver verified installers') {
       when { beforeAgent true; expression { env.RELEASE_READY == 'true' } }
-      agent { label 'built-in' }
+      agent { label 'flutter' }
       steps {
         checkout scm
         unstash 'catalog-plan'
