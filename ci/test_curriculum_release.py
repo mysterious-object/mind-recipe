@@ -87,6 +87,22 @@ class ReleaseTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Published lessons"):
             self.prepare()
 
+    def test_android_preview_never_reserves_or_publishes(self):
+        self.submit(self.module)
+        for existing in (False, True):
+            if existing:
+                self.prepare()
+            with patch.object(self.drive, "reserve_ids", side_effect=AssertionError), \
+                    patch.object(self.drive, "upload", side_effect=AssertionError):
+                release.prepare(self.drive, "sample-source", manual=True, preview=True)
+            plan = json.loads(release.PLAN.read_bytes())
+            self.assertTrue(plan["preview"])
+            self.assertNotIn("archiveId", plan)
+            self.assertEqual(plan["modules"][0], self.module)
+            for action in ("package", "deliver"):
+                with patch("sys.argv", ["test", action]), self.assertRaisesRegex(ValueError, "previews"):
+                    release.main()
+
     def test_catalog_verified_inside_both_installers(self):
         self.submit(self.module)
         plan = self.prepare()

@@ -58,12 +58,13 @@ def catalog_for(previous, files, download):
 
 
 class Drive:
-    def __init__(self):
+    def __init__(self, *, read_only=False):
         from google.oauth2.service_account import Credentials
         from googleapiclient.discovery import build
 
+        scope = "https://www.googleapis.com/auth/drive" + (".readonly" if read_only else "")
         credentials = Credentials.from_service_account_file(
-            os.environ["GOOGLE_APPLICATION_CREDENTIALS"], scopes=["https://www.googleapis.com/auth/drive"])
+            os.environ["GOOGLE_APPLICATION_CREDENTIALS"], scopes=[scope])
         self.files = build("drive", "v3", credentials=credentials, cache_discovery=False).files()
 
     def folder(self, parent):
@@ -97,7 +98,7 @@ class Drive:
             raise ValueError("Drive upload verification failed.")
 
 
-def prepare(drive, source, manual):
+def prepare(drive, source, manual, *, preview=False):
     PLAN.parent.mkdir(exist_ok=True)
     PLAN.unlink(missing_ok=True)
     requests = drive.folder(INBOX)
@@ -121,7 +122,9 @@ def prepare(drive, source, manual):
         return
     for candidate in pending:
         if candidate["source"] == source and candidate["modules"] == modules:
-            if manual:
+            if preview:
+                PLAN.write_bytes(encoded(preview_plan(source, candidate["number"], modules)))
+            elif manual:
                 PLAN.write_bytes(encoded(candidate))
             else:
                 print(f"Build {candidate['number']} is awaiting a Jenkins retry. Use Build Now.")
@@ -136,11 +139,20 @@ def prepare(drive, source, manual):
     number = max(versions) + 1
     if number > 2100000000:
         raise ValueError("Android build number limit exceeded.")
+    if preview:
+        PLAN.write_bytes(encoded(preview_plan(source, number, modules)))
+        return
     plan_id, archive_id = drive.reserve_ids()
     plan = {"source": source, "number": number, "modules": modules, "applied": applied,
             "archiveId": archive_id, "catalogSHA256": hashlib.sha256(encoded(modules)).hexdigest()}
     PLAN.write_bytes(encoded(plan))
     drive.upload(PLAN, plan_id, f"{PLAN_PREFIX}{number}.json", "application/json")
+
+
+def preview_plan(source, number, modules):
+    """A local Android candidate never reserves IDs or completes a paired Drive release."""
+    return {"source": source, "number": number, "modules": modules, "preview": True,
+            "catalogSHA256": hashlib.sha256(encoded(modules)).hexdigest()}
 
 
 def materialize(plan):
@@ -173,7 +185,7 @@ def verify_android_number(apk, number):
     sdk = os.environ.get("ANDROID_HOME") or os.environ.get("ANDROID_SDK_ROOT")
     if not sdk:
         raise ValueError("Android SDK location is required to verify the APK.")
-    tools = sorted((Path(sdk) / "build-tools").glob("*/aapt"))
+    tools = sorted((Path(sdk) / "build-tools").glob("*/aapt.exe" if os.name == "nt" else "*/aapt"))
     if not tools:
         raise ValueError("aapt is required to verify the APK.")
     badging = subprocess.check_output([str(tools[-1]), "dump", "badging", str(apk)], text=True)
@@ -209,6 +221,8 @@ def main():
         prepare(Drive(), subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), args.manual)
         return
     plan = json.loads(PLAN.read_bytes())
+    if plan.get("preview") and args.action != "materialize":
+        raise ValueError("Android previews cannot be packaged or delivered as paired releases.")
     if args.action == "materialize":
         materialize(plan)
     elif args.action == "package":
