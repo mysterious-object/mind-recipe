@@ -1,83 +1,71 @@
-// Standalone SCM pipeline using the same credential and macOS runner as ci/Jenkinsfile.
-def prepareReleaseTools() {
-  sh '''
-          python3 -m venv .release-env
-          .release-env/bin/pip --disable-pip-version-check -q install 'pydantic>=2.7,<3' 'google-api-python-client>=2.100,<3'
-        '''
+// Manual Android candidate only. A separate approval is required for distribution.
+def candidate(String action) {
+  if (isUnix()) {
+    sh "python3 ci/android_candidate.py ${action}"
+  } else {
+    bat "@python ci\\android_candidate.py ${action}"
+  }
 }
 
 pipeline {
   agent none
-  triggers { cron('H/10 * * * *') }
-  options { disableConcurrentBuilds(); skipDefaultCheckout(); timestamps(); buildDiscarder(logRotator(numToKeepStr: '30')) }
-  environment {
-    MIND_RECIPE_STAGING_API_URL = 'https://staging-api.mindrecipe.142.93.201.156.sslip.io'
-    MIND_RECIPE_BUILD_CATALOG = 'true'
+  options {
+    skipDefaultCheckout()
+    disableConcurrentBuilds()
+    timeout(time: 50, unit: 'MINUTES')
+    timestamps()
+    buildDiscarder(logRotator(numToKeepStr: '15', artifactNumToKeepStr: '3'))
+  }
+  parameters {
+    choice(name: 'CATALOG_SOURCE', choices: ['repository', 'approved-drive'],
+           description: 'Repository fixtures or approved Drive submissions. No distribution.')
   }
   stages {
-    stage('Check approved Drive submissions') {
-      agent { label 'flutter' }
+    stage('Require an approved manual run') {
       steps {
-        checkout scm
-        prepareReleaseTools()
-        withCredentials([file(credentialsId: 'mind-recipe-google-drive-service-account', variable: 'GOOGLE_APPLICATION_CREDENTIALS')]) {
-          script {
-            def timer = currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause')
-            if (timer) {
-              sh '.release-env/bin/python ci/curriculum_release.py prepare'
-            } else {
-              sh '.release-env/bin/python ci/curriculum_release.py prepare --manual'
-            }
-          }
-        }
         script {
-          env.RELEASE_READY = fileExists('.release/plan.json') ? 'true' : 'false'
-          if (env.RELEASE_READY == 'true') {
-            stash name: 'catalog-plan', includes: '.release/plan.json', useDefaultExcludes: false
+          if (!currentBuild.getBuildCauses('hudson.model.Cause$UserIdCause') ||
+              currentBuild.getBuildCauses('hudson.triggers.TimerTrigger$TimerTriggerCause')) {
+            error('Manual approval required. Scheduled releases are disabled.')
           }
         }
       }
     }
-    stage('Build and verify both platforms') {
-      when { beforeAgent true; expression { env.RELEASE_READY == 'true' } }
-      agent { label 'flutter' }
+    stage('Check Android worker availability') {
+      options { timeout(time: 90, unit: 'SECONDS') }
+      agent { label 'mindrecipe-android' }
+      steps {
+        echo 'Dedicated Android worker allocated.'
+      }
+    }
+    stage('Validate curriculum and build Android candidate') {
+      options { timeout(time: 45, unit: 'MINUTES') }
+      agent { label 'mindrecipe-android' }
       steps {
         deleteDir()
         checkout scm
-        unstash 'catalog-plan'
-        sh '''
-          set -eu
-          bash ci/check_mobile_build_host.sh
-          npm ci --prefix clarity --no-audit --no-fund
-          npm run build --prefix clarity
-          python3 ci/curriculum_release.py materialize
-          cd flutter
-          flutter pub get
-          flutter analyze --no-fatal-infos --no-fatal-warnings
-          flutter test --no-pub
-          flutter test --no-pub --dart-define=MIND_RECIPE_RELEASE_CATALOG=true \
-            --name 'release build loads its own catalog' test/clarity_library_test.dart
-          flutter build apk --release --target-platform android-arm64 --no-pub \
-            --dart-define=MIND_RECIPE_RELEASE_CATALOG=true --dart-define=MIND_RECIPE_API_BASE="$MIND_RECIPE_STAGING_API_URL"
-          cd ..
-          bash ci/build_ios_in_tart.sh
-          python3 ci/curriculum_release.py package
-        '''
-        stash name: 'catalog-installers', includes: '.release/*.zip', useDefaultExcludes: false
-      }
-    }
-    stage('Deliver verified installers') {
-      when { beforeAgent true; expression { env.RELEASE_READY == 'true' } }
-      agent { label 'flutter' }
-      steps {
-        checkout scm
-        unstash 'catalog-plan'
-        unstash 'catalog-installers'
-        prepareReleaseTools()
-        withCredentials([file(credentialsId: 'mind-recipe-google-drive-service-account', variable: 'GOOGLE_APPLICATION_CREDENTIALS')]) {
-          sh '.release-env/bin/python ci/curriculum_release.py deliver'
+        script {
+          candidate('preflight')
+          if (params.CATALOG_SOURCE == 'approved-drive') {
+            withCredentials([file(credentialsId: 'mind-recipe-google-drive-service-account',
+                                  variable: 'GOOGLE_APPLICATION_CREDENTIALS')]) {
+              candidate('approved-drive')
+            }
+          } else if (params.CATALOG_SOURCE == 'repository') {
+            candidate('repository')
+          } else {
+            error('Unknown curriculum source.')
+          }
+          if (fileExists('.release/plan.json')) {
+            candidate('build')
+            archiveArtifacts artifacts: 'flutter/build/app/outputs/flutter-apk/app-release.apk,.release/android-receipt.json',
+                             fingerprint: true, allowEmptyArchive: false
+          } else {
+            echo 'No pending approved curriculum changes.'
+          }
         }
       }
+      post { always { deleteDir() } }
     }
   }
 }
